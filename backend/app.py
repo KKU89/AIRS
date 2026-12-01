@@ -47,7 +47,67 @@ def create_app(config_name: str | None = None) -> Flask:
     _register_blueprints(app)
     _register_cli_commands(app)
 
+    if env_name != "testing":
+        _run_startup_bootstrap(app)
+
     return app
+
+
+def _run_startup_bootstrap(app: Flask) -> None:
+    """
+    Idempotently seed default policies/hosts/settings and optionally create
+    the initial admin from ADMIN_BOOTSTRAP_* environment variables if no admin exists.
+    Safe to run during Gunicorn startup or when tables are not yet migrated.
+    """
+    from sqlalchemy import inspect
+    from database.seed import seed_defaults
+    from models import AuditLog, ResponsePolicy
+    from utils.validators import validate_email
+
+    with app.app_context():
+        try:
+            inspector = inspect(db.engine)
+            if not inspector.has_table("response_policies") or not inspector.has_table("users"):
+                return
+
+            if ResponsePolicy.query.count() == 0:
+                seed_defaults()
+
+            if User.query.filter_by(role="admin").count() == 0:
+                b_user = os.getenv("ADMIN_BOOTSTRAP_USERNAME", "").strip()
+                b_email = os.getenv("ADMIN_BOOTSTRAP_EMAIL", "").strip().lower()
+                b_pass = os.getenv("ADMIN_BOOTSTRAP_PASSWORD", "")
+                b_name = os.getenv("ADMIN_BOOTSTRAP_FULL_NAME", "SOC Administrator").strip()
+
+                if len(b_user) >= 3 and validate_email(b_email) and len(b_pass) >= 8:
+                    if not User.query.filter(
+                        (User.username == b_user) | (User.email == b_email)
+                    ).first():
+                        admin = User(
+                            username=b_user,
+                            email=b_email,
+                            full_name=b_name or "SOC Administrator",
+                            role="admin",
+                            is_active=True,
+                        )
+                        admin.set_password(b_pass)
+                        db.session.add(admin)
+                        db.session.flush()
+                        db.session.add(
+                            AuditLog(
+                                event_type="admin_created",
+                                actor_id=admin.id,
+                                actor_username=admin.username,
+                                actor_role=admin.role,
+                                target_type="user",
+                                target_id=str(admin.id),
+                                action=f"Initial administrator '{admin.username}' created via startup bootstrap.",
+                                status="success",
+                            )
+                        )
+                        db.session.commit()
+        except Exception:
+            db.session.rollback()
 
 
 def _register_jwt_callbacks() -> None:
