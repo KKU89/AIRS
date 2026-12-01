@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: airs-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && flask --app app.py db upgrade
+    startCommand: gunicorn "app:create_app()" --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: RESPONSE_MODE
+        value: simulation
+      - key: SECRET_KEY
+        sync: false
+      - key: JWT_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ABUSEIPDB_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

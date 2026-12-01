@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIRS — Threat Intelligence</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="../css/styles.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="airs-shell">
+    <aside id="airs-sidebar" class="airs-sidebar"></aside>
+    <div class="airs-main">
+      <header id="airs-topbar" class="airs-topbar"></header>
+      <main class="airs-content">
+        <div class="soc-card mb-3">
+          <h6 class="text-white mb-2">AbuseIPDB IP Reputation Lookup</h6>
+          <p class="small text-secondary mb-3">Queries AbuseIPDB API v2 (only threat intelligence API integrated). Live API results and demo fallbacks are explicitly distinguished.</p>
+          <form id="ti-form" class="row g-2 align-items-center">
+            <div class="col-md-5">
+              <input id="ti-ip-input" type="text" class="form-control" placeholder="Enter IPv4 or IPv6 address (e.g. 185.220.101.42)" required />
+            </div>
+            <div class="col-md-4">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="ti-demo-fallback" />
+                <label class="form-check-label small text-secondary" for="ti-demo-fallback">
+                  Allow demo fallback if API key unconfigured
+                </label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <button type="submit" id="ti-submit-btn" class="btn btn-primary w-100">
+                <i class="bi bi-search me-1"></i> Check IP Reputation
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="ti-latest-result" class="soc-card mb-3 d-none"></div>
+
+        <div class="soc-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="text-white mb-0">Threat Intelligence History</h6>
+            <input id="ti-history-search" type="text" class="form-control form-control-sm" style="max-width:240px;" placeholder="Filter by IP..." />
+          </div>
+          <div class="table-responsive">
+            <table class="table table-soc table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>IP Address</th>
+                  <th>Source</th>
+                  <th>Abuse Score</th>
+                  <th>Country</th>
+                  <th>ISP</th>
+                  <th>Usage Type</th>
+                  <th>Reports</th>
+                  <th>Checked By</th>
+                  <th>Checked At</th>
+                </tr>
+              </thead>
+              <tbody id="ti-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/layout.js"></script>
+  <script src="../js/pages/threat-intelligence.js"></script>
+</body>
+</html>
